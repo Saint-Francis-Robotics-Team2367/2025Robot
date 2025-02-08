@@ -7,6 +7,12 @@
 #include <frc/DriverStation.h>
 #include <string>
 #include <cameraserver/CameraServer.h>
+#include "PhotonJunk.h" // Include the PhotonJunk header
+#include "photon/PhotonUtils.h"
+#include "photon/PhotonCamera.h"
+
+PhotonJunk photonJunk; // Create an instance of PhotonJunk
+
 
 void Robot::RobotInit()
 {
