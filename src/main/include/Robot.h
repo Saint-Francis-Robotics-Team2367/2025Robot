@@ -54,7 +54,7 @@ public:
   SwerveDrive mDrive = SwerveDrive(mGyro);
   
   //Limelight
-  Limelight limelight = Limelight("", Limelight::RED);
+  //Limelight limelight = Limelight("", Limelight::RED);
 
   SwerveAlign align;
 

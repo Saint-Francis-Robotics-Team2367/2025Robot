@@ -11,14 +11,14 @@
 void Robot::RobotInit()
 {
   mDrive.initModules();
-  limelight.setPipelineIndex(0);
+  //limelight.setPipelineIndex(0);
   //frc::CameraServer::StartAutomaticCapture();
 }
 
 void Robot::RobotPeriodic()
 {
   
-  limelight.isTargetDetected();
+  //limelight.isTargetDetected();
 }
 
 void Robot::AutonomousInit()
@@ -43,10 +43,10 @@ void Robot::AutonomousPeriodic()
 void Robot::TeleopInit()
 {
   mDrive.state = DriveState::Teleop;
-  frc::SmartDashboard::PutNumber("tx", limelight.getTX());
-  limelight.setPipelineIndex(0);
-  limelight.isTargetDetected();
-  limelight.setLEDMode(0);
+  //frc::SmartDashboard::PutNumber("tx", limelight.getTX());
+  //limelight.setPipelineIndex(0);
+  //limelight.isTargetDetected();
+  //limelight.setLEDMode(0);
 
   mDrive.enableModules();
   mGyro.init();
@@ -85,34 +85,34 @@ void Robot::TeleopPeriodic()
   //Decide drive modes
   double zeroSetpoint = 0;
 
-  if (ctr.GetCircleButton()&&limelight.isTargetDetected2()) {
-    ChassisSpeeds speeds = align.autoAlign(limelight, mHeadingController, 0.75);
-    frc::SmartDashboard::PutNumber("strafe", speeds.vyMetersPerSecond);
-    vx = speeds.vyMetersPerSecond;
-    vy = speeds.vxMetersPerSecond;
-    frc::SmartDashboard::PutNumber("vx", vx);
-    frc::SmartDashboard::PutNumber("vy", vy);
-    fieldOriented = false;
-    zeroSetpoint = 90;
-    frc::SmartDashboard::PutNumber("Gyro position", mGyro.getBoundedAngleCCW().getDegrees());
-    mHeadingController.setHeadingControllerState(SwerveHeadingController::ALIGN);
-    mHeadingController.setSetpoint(zeroSetpoint);
-    rot = mHeadingController.calculate(mGyro.getBoundedAngleCW().getDegrees());
-  }
-  else // Normal driving mode
-  {
-    mHeadingController.setHeadingControllerState(SwerveHeadingController::OFF);
-    vx = leftX * moduleMaxFPS;
-    vy = leftY * moduleMaxFPS;
-  }
+  //if (ctr.GetCircleButton()&&limelight.isTargetDetected2()) {
+  //  ChassisSpeeds speeds = align.autoAlign(limelight, mHeadingController, 0.75);
+  //  frc::SmartDashboard::PutNumber("strafe", speeds.vyMetersPerSecond);
+  //  vx = speeds.vyMetersPerSecond;
+  //  vy = speeds.vxMetersPerSecond;
+  //  frc::SmartDashboard::PutNumber("vx", vx);
+  //  frc::SmartDashboard::PutNumber("vy", vy);
+  //  fieldOriented = false;
+  //  zeroSetpoint = 90;
+  //  frc::SmartDashboard::PutNumber("Gyro position", mGyro.getBoundedAngleCCW().getDegrees());
+  //  mHeadingController.setHeadingControllerState(SwerveHeadingController::ALIGN);
+  //  mHeadingController.setSetpoint(zeroSetpoint);
+  //  rot = mHeadingController.calculate(mGyro.getBoundedAngleCW().getDegrees());
+  //}
+  //else // Normal driving mode
+  //{
+  //  mHeadingController.setHeadingControllerState(SwerveHeadingController::OFF);
+  //  vx = leftX * moduleMaxFPS;
+  //  vy = leftY * moduleMaxFPS;
+  //}
   // Gyro Resets
   if (ctr.GetCrossButtonReleased()) {
     mGyro.init();
   }
 
-  if (align.isAligned(limelight)) {
-    mGyro.setYaw(0);
-  }
+  //if (align.isAligned(limelight)) {
+  //  mGyro.setYaw(0);
+  //}
 
   // Drive function
   mDrive.Drive(
