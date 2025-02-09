@@ -12,6 +12,9 @@
 #include "util/ShuffleUI.h"
 #include <thread>
 
+#include "PhotonJunk.h"
+#include "photon/PhotonCamera.h"
+#include "Konstants.h"
 #include "util/ControlUtil.h"
 #include "sensors/NavX.h"
 #include "swerve/SwerveHeadingController.h"
@@ -71,4 +74,9 @@ public:
   SwerveHeadingController mHeadingController = SwerveHeadingController(-4.0, 4.0);
   SlewRateLimiter xStickLimiter = SlewRateLimiter(ctrSlewRate);
   SlewRateLimiter yStickLimiter = SlewRateLimiter(ctrSlewRate);
+  // Photon Variables
+  bool targetDetected = false;
+  double targetYaw = 0.0;
+  photon::PhotonCamera camera{"photonvision"};
+    
 };
