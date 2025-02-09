@@ -19,41 +19,79 @@ void Robot::RobotInit()
   mDrive.initModules();
   //limelight.setPipelineIndex(0);
   //frc::CameraServer::StartAutomaticCapture();
+  fotonTargetX = 0.0;
 }
 
 void Robot::RobotPeriodic()
 {
-      try {
-        auto results = camera.GetAllUnreadResults(); // Get the best target from the camera
-        if (results.empty()) {
-            throw std::runtime_error("No results available");
-        }
-        auto result = results[results.size() - 1];
-        for (auto& target : result.GetTargets()) {
-            if (target.GetFiducialId() == 2) {
-              targetDetected = true;
-              targetYaw = photonJunk.getYaw(target);
-              double targetX = photonJunk.getTargetx(target);
-              double targetY = photonJunk.getTargety(target);
-              double distanceToTarget = photonJunk.getDistanceToTarget(target);
-              double distanceToWall = photonJunk.getDistanceToWall(target);
-                
-                frc::SmartDashboard::PutNumber("Target X", target.GetBestCameraToTarget().Translation().X().value());
-                frc::SmartDashboard::PutNumber("Target Y", target.GetBestCameraToTarget().Translation().Y().value());
-                frc::SmartDashboard::PutNumber("Distance to Target", target.GetBestCameraToTarget().Translation().Norm().value());
-                frc::SmartDashboard::PutNumber("Target Yaw", target.GetBestCameraToTarget().Rotation().Z().value());
-                frc::SmartDashboard::PutString("Target Status", "Target detected");
-            } else {
-                frc::SmartDashboard::PutString("Target Status", "No target detected");
-            }
-        }
-    } catch (const std::exception& e) {
-        frc::SmartDashboard::PutString("Error accessing camera result code: ", std::string(e.what()));
-    }
+//      try {
+//        auto result = camera.GetLatestResult(); // Get the best target from the camera
+//        //if (!results.empty()) {
+//        //  auto result = results[results.size() - 1];
+//          //for (auto& target : result.GetTargets()) {
+//            auto& target = result.GetTargets();
+//            targetDetected = result.HasTargets();
+//            targetYaw = target.getYaw();
+//            double targetX = photonJunk.getTargetx(target);
+//            double targetY = photonJunk.getTargety(target);
+//            double distanceToTarget = photonJunk.getDistanceToTarget(target);
+//            double distanceToWall = photonJunk.getDistanceToWall(target);
+//                
+//            frc::SmartDashboard::PutNumber("Target X", target.GetBestCameraToTarget().Translation().X().value());
+//            fotonTargetX = target.GetBestCameraToTarget().Translation().X().value();
+//            frc::SmartDashboard::PutNumber("Target Y", target.GetBestCameraToTarget().Translation().Y().value());
+//            frc::SmartDashboard::PutNumber("Distance to Target", target.GetBestCameraToTarget().Translation().Norm().value());
+//            frc::SmartDashboard::PutNumber("Target Yaw", target.GetBestCameraToTarget().Rotation().Z().value());
+//            frc::SmartDashboard::PutString("Target Status", "Target detected");
+//            } 
+//            }else {
+//              frc::SmartDashboard::PutString("Target Status", "No target detected");
+//              targetDetected = false;
+//              fotonTargetX = 0.0;
+//          }
+//        }
+//     catch (const std::exception& e) {
+//        frc::SmartDashboard::PutString("Error accessing camera result code: ", std::string(e.what()));
+//    }//
 
-    //auto targetsSpan = camera.GetLatestResult().GetTargets();
-    //photonJunk.getInformationOfSpecificTargetFiducial(targetsSpan, 2); // Pass the Robot instance and the fiducial ID
-  //limelight.isTargetDetected();
+//    //auto targetsSpan = camera.GetLatestResult().GetTargets();
+//    //photonJunk.getInformationOfSpecificTargetFiducial(targetsSpan, 2); // Pass the Robot instance and the fiducial ID
+//  //limelight.isTargetDetected();
+
+  bool targetVisible = false;
+    double targetYaw = 0.0;
+    auto results = camera.GetAllUnreadResults();
+    if (results.size() > 0) {
+      // Camera processed a new frame since last
+      // Get the last one in the list.
+      auto result = results[results.size() - 1];
+      if (result.HasTargets()) {
+        // At least one AprilTag was seen by the camera
+        for (auto& target : result.GetTargets()) {
+          //if (target.GetFiducialId() == 7) {
+            // Found Tag 7, record its information
+            targetYaw = target.GetYaw();
+            targetVisible = true;
+            targetDetected = result.HasTargets();
+            double targetX = photonJunk.getTargetx(target);
+            double targetY = photonJunk.getTargety(target);
+            double distanceToTarget = photonJunk.getDistanceToTarget(target);
+            double distanceToWall = photonJunk.getDistanceToWall(target);
+                
+            frc::SmartDashboard::PutNumber("Target X", target.GetBestCameraToTarget().Translation().X().value());
+            fotonTargetX = target.GetBestCameraToTarget().Translation().X().value();
+            frc::SmartDashboard::PutNumber("Target Y", target.GetBestCameraToTarget().Translation().Y().value());
+            frc::SmartDashboard::PutNumber("Distance to Target", target.GetBestCameraToTarget().Translation().Norm().value());
+            frc::SmartDashboard::PutNumber("Target Yaw", target.GetBestCameraToTarget().Rotation().Z().value());
+            frc::SmartDashboard::PutString("Target Status", "Target detected");
+          //}
+        }
+      } else {
+        frc::SmartDashboard::PutString("Target Status", "No target detected");
+        targetDetected = false;
+        fotonTargetX = 0.0;
+      }
+    }
 }
 
 void Robot::AutonomousInit()
@@ -119,6 +157,21 @@ void Robot::TeleopPeriodic()
 
   //Decide drive modes
   double zeroSetpoint = 0;
+
+
+  if (ctr.GetCircleButton()){
+    if ((fotonTargetX >= 1.0) && fotonTargetX <= moduleMaxFPS) {
+      vy = fotonTargetX;
+    } else {
+      vy = 0;
+    }
+    
+  }else // Normal driving mode
+  {
+    mHeadingController.setHeadingControllerState(SwerveHeadingController::OFF);
+    vx = leftX * moduleMaxFPS;
+    vy = leftY * moduleMaxFPS;
+  }
 
   //if (ctr.GetCircleButton()&&limelight.isTargetDetected2()) {
   //  ChassisSpeeds speeds = align.autoAlign(limelight, mHeadingController, 0.75);

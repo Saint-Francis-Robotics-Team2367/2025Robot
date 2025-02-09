@@ -20,14 +20,15 @@
 #include "swerve/SwerveHeadingController.h"
 #include "util/TimeDelayedBool.h"
 #include <frc/Joystick.h>
-#include "sensors/Limelight.h"
+//#include "sensors/Limelight.h"
 #include "util/SlewRateLimiter.h"
 #include <frc/GenericHID.h>
 #include "control/PowerModule.h"
 #include "SwerveDrive.h"
-#include "swerve/SwerveAlign.h"
+//#include "swerve/SwerveAlign.h"
 #include "util/TimeDelayButton.h"
-#include "sensors/Limelight.h"
+//#include "sensors/Limelight.h"
+
 
 class Robot : public frc::TimedRobot
 {
@@ -59,7 +60,7 @@ public:
   //Limelight
   //Limelight limelight = Limelight("", Limelight::RED);
 
-  SwerveAlign align;
+  //SwerveAlign align;
 
   // Teleop Controls
   float ctrPercent = 1.0;
@@ -78,5 +79,7 @@ public:
   bool targetDetected = false;
   double targetYaw = 0.0;
   photon::PhotonCamera camera{"photonvision"};
+  double fotonTargetX = 0.0;
+
     
 };
