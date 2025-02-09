@@ -80,6 +80,7 @@ public:
   double targetYaw = 0.0;
   photon::PhotonCamera camera{"photonvision"};
   double fotonTargetX = 0.0;
+  double fotonTargetY = 0.0;
 
     
 };

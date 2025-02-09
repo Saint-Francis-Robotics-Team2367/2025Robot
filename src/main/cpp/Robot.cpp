@@ -20,6 +20,7 @@ void Robot::RobotInit()
   //limelight.setPipelineIndex(0);
   //frc::CameraServer::StartAutomaticCapture();
   fotonTargetX = 0.0;
+  fotonTargetY = 0.0;
 }
 
 void Robot::RobotPeriodic()
@@ -81,6 +82,7 @@ void Robot::RobotPeriodic()
             frc::SmartDashboard::PutNumber("Target X", target.GetBestCameraToTarget().Translation().X().value());
             fotonTargetX = target.GetBestCameraToTarget().Translation().X().value();
             frc::SmartDashboard::PutNumber("Target Y", target.GetBestCameraToTarget().Translation().Y().value());
+            fotonTargetY = target.GetBestCameraToTarget().Translation().Y().value();
             frc::SmartDashboard::PutNumber("Distance to Target", target.GetBestCameraToTarget().Translation().Norm().value());
             frc::SmartDashboard::PutNumber("Target Yaw", target.GetBestCameraToTarget().Rotation().Z().value());
             frc::SmartDashboard::PutString("Target Status", "Target detected");
@@ -90,6 +92,7 @@ void Robot::RobotPeriodic()
         frc::SmartDashboard::PutString("Target Status", "No target detected");
         targetDetected = false;
         fotonTargetX = 0.0;
+        fotonTargetY = 0.0;
       }
     }
 }
@@ -160,10 +163,18 @@ void Robot::TeleopPeriodic()
 
 
   if (ctr.GetCircleButton()){
-    if ((fotonTargetX >= 1.0) && fotonTargetX <= moduleMaxFPS) {
+    if ((fotonTargetX >= 2.0) && fotonTargetX <= moduleMaxFPS) {
+      vy = 2.0;
+    }else if (fotonTargetX >= 1.0 && fotonTargetX < 2.0)
+    {
       vy = fotonTargetX;
-    } else {
+    }
+    else {
       vy = 0;
+    }
+    
+    if (fotonTargetY != 0.0){
+      vx = fotonTargetY;
     }
     
   }else // Normal driving mode
