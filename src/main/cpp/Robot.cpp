@@ -182,17 +182,18 @@ void Robot::TeleopPeriodic()
       vx = 0;
     }
 
-    if (fotonTargetYaw != 0.0){
-    zeroSetpoint = mGyro.getBoundedAngleCCW().getDegrees();
-    zeroSetpoint += fotonTargetYaw;
-
-    mHeadingController.setHeadingControllerState(SwerveHeadingController::ALIGN);
-    mHeadingController.setSetpoint(zeroSetpoint);
-    rot = mHeadingController.calculate(mGyro.getBoundedAngleCCW().getDegrees());
-
+    if (fotonTargetYaw <= 0.0){
+      rot = 0.8;
     }
-   
-
+    else if (fotonTargetYaw >= 0.0)
+    {
+      rot = -0.8;
+    }
+    else
+    {
+      rot = 0.0;
+    }
+    
     
     
   }else // Normal driving mode
