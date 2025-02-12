@@ -85,6 +85,7 @@ void Robot::RobotPeriodic()
             fotonTargetY = target.GetBestCameraToTarget().Translation().Y().value();
             frc::SmartDashboard::PutNumber("Distance to Target", target.GetBestCameraToTarget().Translation().Norm().value());
             frc::SmartDashboard::PutNumber("Target Yaw", target.GetBestCameraToTarget().Rotation().Z().value());
+            fotonTargetYaw = target.GetBestCameraToTarget().Rotation().Z().value();
             frc::SmartDashboard::PutString("Target Status", "Target detected");
           //}
         }
@@ -93,6 +94,7 @@ void Robot::RobotPeriodic()
         targetDetected = false;
         fotonTargetX = 0.0;
         fotonTargetY = 0.0;
+        fotonTargetYaw = 0.0;
       }
     }
 }
@@ -176,6 +178,22 @@ void Robot::TeleopPeriodic()
     if (fotonTargetY != 0.0){
       vx = fotonTargetY;
     }
+    else {
+      vx = 0;
+    }
+
+    if (fotonTargetYaw != 0.0){
+    zeroSetpoint = mGyro.getBoundedAngleCCW().getDegrees();
+    zeroSetpoint += fotonTargetYaw;
+
+    mHeadingController.setHeadingControllerState(SwerveHeadingController::ALIGN);
+    mHeadingController.setSetpoint(zeroSetpoint);
+    rot = mHeadingController.calculate(mGyro.getBoundedAngleCCW().getDegrees());
+
+    }
+   
+
+    
     
   }else // Normal driving mode
   {
