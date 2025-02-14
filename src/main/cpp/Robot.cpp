@@ -21,6 +21,7 @@ void Robot::RobotInit()
   //frc::CameraServer::StartAutomaticCapture();
   fotonTargetX = 0.0;
   fotonTargetY = 0.0;
+  frc::CameraServer::StartAutomaticCapture();
 }
 
 void Robot::RobotPeriodic()
@@ -137,7 +138,7 @@ void Robot::TeleopInit()
 void Robot::TeleopPeriodic()
 {
   bool fieldOriented = false;
-  fieldOriented = mGyro.gyro.IsConnected();
+  //fieldOriented = mGyro.gyro.IsConnected();
 
   auto startTime = frc::Timer::GetFPGATimestamp();
   double vx = 0;
@@ -164,34 +165,34 @@ void Robot::TeleopPeriodic()
   double zeroSetpoint = 0;
 
 
-  if (ctr.GetCircleButton()){
-    if ((fotonTargetX >= 2.0) && fotonTargetX <= moduleMaxFPS) {
-      vy = 2.0;
-    }else if (fotonTargetX >= 1.0 && fotonTargetX < 2.0)
-    {
-      vy = fotonTargetX;
-    }
-    else {
-      vy = 0;
-    }
+  if (ctr.GetCircleButton() && targetDetected){
+    //if ((fotonTargetX >= 2.0) && fotonTargetX <= moduleMaxFPS) {
+    //  vy = 1.0;
+    //}else if (fotonTargetX >= 1.0 && fotonTargetX < 2.0)
+    //{
+    //  vy = .5;
+    //}
+    //else {
+    //  vy = 0;
+    //}
     
-    if (fotonTargetY != 0.0){
-      vx = fotonTargetY;
-    }
-    else {
-      vx = 0;
-    }
+    //if (fotonTargetY <= 0.03){
+    //  vx = 0.5;
+    //}
+    //else if (fotonTargetY >= -0.03)
+    //{
+    //  vx = -0.5;
+    //} 
+    //else if ((fotonTargetY >  0.03) && (fotonTargetY < -0.03)) {
+    //  vx = 0;
+    //}
 
-    if (fotonTargetYaw <= 0.0){
-      rot = 0.8;
-    }
-    else if (fotonTargetYaw >= 0.0)
-    {
-      rot = -0.8;
+    if (abs(fotonTargetYaw) < 2){
+      rot = 0;
     }
     else
     {
-      rot = 0.0;
+      rot = 0.2;
     }
     
     
