@@ -13,6 +13,7 @@ void Robot::RobotInit()
   mDrive.initModules();
   mGyro.init();
   frc::CameraServer::StartAutomaticCapture();
+  mIntake.init();
 
 }
 void Robot::RobotPeriodic()
@@ -57,10 +58,23 @@ void Robot::TeleopPeriodic()
     mDrive.autoMove(PI/2, 100);
   }
   */
-  if (ctr.GetCircleButtonPressed()) {
-    mDrive.mFrontLeft.steerMotor.Set(0.5);
+  if(ctr.GetSquareButtonPressed()) {
+    int intakeTime = 0;
+  }
+  if(ctr.GetSquareButton()) {
+    mIntake.setIntakeSpeed(-1);
+    mIntake.setIntakeState(Intake::IN);
+  }
+  if (ctr.GetCircleButton()) {
+    mIntake.setIntakeSpeed(1);
+    mIntake.setIntakeState(Intake::CLEAR);
   }
 
+  if(ctr.GetTriangleButtonPressed()) {
+    mIntake.setIntakeSpeed(0);
+    mIntake.setIntakeState(Intake::STOP);
+  }
+  
   auto startTime = frc::Timer::GetFPGATimestamp();
   // Controller inputs
   double leftX = ControlUtil::deadZonePower(ctr.GetLeftX(), ctrDeadzone, 1);
