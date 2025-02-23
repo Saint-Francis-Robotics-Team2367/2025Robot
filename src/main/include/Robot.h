@@ -28,6 +28,7 @@
 //#include "swerve/SwerveAlign.h"
 #include "util/TimeDelayButton.h"
 //#include "sensors/Limelight.h"
+#include "ctre/phoenix6/CANBus.hpp"
 
 
 class Robot : public frc::TimedRobot
@@ -82,6 +83,8 @@ public:
   double fotonTargetX = 0.0;
   double fotonTargetY = 0.0;
   double fotonTargetYaw = 0.0;
+
+  ctre::phoenix6::CANBus canbus{"Drivetrain"};
 
     
 };
