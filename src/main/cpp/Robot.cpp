@@ -12,7 +12,7 @@ void Robot::RobotInit()
 {
   mDrive.initModules();
   mGyro.init();
-  frc::CameraServer::StartAutomaticCapture();
+  // frc::CameraServer::StartAutomaticCapture();
   mIntake.init();
 
 }
@@ -58,20 +58,13 @@ void Robot::TeleopPeriodic()
     mDrive.autoMove(PI/2, 100);
   }
   */
-  if(ctr.GetSquareButtonPressed()) {
-    int intakeTime = 0;
-  }
   if(ctr.GetSquareButton()) {
-    mIntake.setIntakeSpeed(-1);
     mIntake.setIntakeState(Intake::IN);
   }
   if (ctr.GetCircleButton()) {
-    mIntake.setIntakeSpeed(1);
     mIntake.setIntakeState(Intake::CLEAR);
   }
-
-  if(ctr.GetTriangleButtonPressed()) {
-    mIntake.setIntakeSpeed(0);
+  if(ctr.GetTriangleButton()) {
     mIntake.setIntakeState(Intake::STOP);
   }
   

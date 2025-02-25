@@ -4,18 +4,17 @@
 #include <rev/SparkClosedLoopController.h>
 #include <rev/SparkRelativeEncoder.h>
 #include <string>
-#include <util/ShuffleUI.h>
 #include <frc/smartdashboard/SmartDashboard.h>
 #include <rev/config/SparkMaxConfig.h>
 
-int intakeMotorID= 1;
-int clearingCurrentLimit=40;
-int intakeCurrentLimit=40;
+constexpr const int intakeMotorID = 4;
+// int clearingCurrentLimit=40;-*/
+// int intakeCurrentLimit=40;
 
 class Intake
 {
-private:
-    int intakeSpeed = 5700;
+public: // change back to private
+    int intakeSpeed = 500;
 
     const int clearCurrentThreshold = 40;
     const int clearVelocityThreshold = 100;

@@ -1,8 +1,8 @@
 #include "Intake.h"
 
 void Intake::init() {
-    config.SmartCurrentLimit(intakeCurrentLimit);
-    config.SmartCurrentLimit(clearingCurrentLimit);
+    config.SmartCurrentLimit(10);
+    config.closedLoop.Pid(0.2, 0.0005, 0);
     config.SetIdleMode(rev::spark::SparkMaxConfig::IdleMode::kBrake);
     intakeMotor.Configure(config, rev::spark::SparkMax::ResetMode::kResetSafeParameters, rev::spark::SparkMax::PersistMode::kPersistParameters);
 }
@@ -16,14 +16,13 @@ void Intake::setIntakeSpeed(double speed) {
 }
 
 void Intake::setIntakeState(intakeState state) {
-    switch (state) {
-    case IN:
-        intakeController.SetReference(intakeSpeed, rev::spark::SparkBase::ControlType::kVelocity);
-        break;
-    case CLEAR:
+    if (state == intakeState::IN) {
+        intakeController.SetReference(intakeSpeed, rev::spark::SparkLowLevel::ControlType::kVelocity);
+    }
+    else if (state == intakeState::CLEAR) {
         clear();
-        break;
-    case STOP:
+    }
+    else if (state == intakeState::STOP) {
         disable();
     }
 }
@@ -34,3 +33,5 @@ void Intake::clear() {
     frc::SmartDashboard::PutBoolean("IntakeClearFlag", false);
     intakeController.SetReference(-intakeSpeed, rev::spark::SparkBase::ControlType::kVelocity);
 }
+
+// Fixed up intake code and tested. Still need to tune PIDs
