@@ -166,15 +166,15 @@ void Robot::TeleopPeriodic()
 
 
   if (ctr.GetCircleButton() && targetDetected){
-    //if ((fotonTargetX >= 2.0) && fotonTargetX <= moduleMaxFPS) {
-    //  vy = 1.0;
-    //}else if (fotonTargetX >= 1.0 && fotonTargetX < 2.0)
-    //{
-    //  vy = .5;
-    //}
-    //else {
-    //  vy = 0;
-    //}
+    if ((fotonTargetX >= 2.0) && fotonTargetX <= moduleMaxFPS) {
+      vy = 1.0;
+    }else if (fotonTargetX >= 1.0 && fotonTargetX < 2.0)
+    {
+      vy = .5;
+    }
+    else {
+      vy = 0;
+    }
     
     //if (fotonTargetY <= 0.03){
     //  vx = 0.5;
@@ -187,13 +187,13 @@ void Robot::TeleopPeriodic()
     //  vx = 0;
     //}
 
-    if (abs(fotonTargetYaw) < 2){
-      rot = 0;
-    }
-    else
-    {
-      rot = 0.2;
-    }
+    //if (abs(fotonTargetYaw) < 2){
+    //  rot = 0;
+    //}
+    //else
+    //{
+    //  rot = 0.2;
+    //}
     
     
     
