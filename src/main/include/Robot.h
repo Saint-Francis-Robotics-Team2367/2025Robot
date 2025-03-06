@@ -24,6 +24,8 @@
 #include "SwerveDrive.h"
 #include "util/TimeDelayButton.h"
 #include "sensors/Limelight.h"
+#include "photon/PhotonCamera.h"
+#include "Vision.h"
 
 class Robot : public frc::TimedRobot
 {
@@ -51,6 +53,16 @@ public:
   //frc::PS5Controller ctrOperator = frc::PS5Controller(1);
   NavX mGyro = NavX();
   SwerveDrive mDrive = SwerveDrive(mGyro);
+  Vision vision;
+  photon::PhotonCamera camera = photon::PhotonCamera{"USBCamera"};
+    // Photon Variables
+  bool targetDetected = false;
+  double targetYaw = 0.0;
+  photon::PhotonCamera camera{"photonvision"};
+  double fotonTargetX = 0.0;
+  double fotonTargetY = 0.0;
+  double fotonTargetYaw = 0.0;
+
   
   //Limelight aLimelight, bLImelight;             aLimelight -->  Limelight Agent 1/A,    bLimelight --> Limelight Agent 2/B
   Limelight aLimelight = Limelight("FrontLimelight", 30, 5);  //Constructor Attribute Initialisation
@@ -64,6 +76,7 @@ public:
   bool scoreAmp = false;
   bool liftElev = false;
   bool cleanDriveAccum = true;
+  
 
   // Controllers
   SwerveHeadingController mHeadingController = SwerveHeadingController(-4.0, 4.0);

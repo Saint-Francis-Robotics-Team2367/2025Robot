@@ -39,7 +39,7 @@
 
 namespace konstants {
 namespace Vision {
-inline constexpr std::string_view kCameraName{"Microsoft_LifeCam_HD-3000"};
+inline constexpr std::string_view kCameraName{"USB"};
 inline const frc::Transform3d kRobotToCam{
     frc::Translation3d{0.5_m, 0.0_m, 0.5_m},
     frc::Rotation3d{0_rad, -30_deg, 0_rad}};
