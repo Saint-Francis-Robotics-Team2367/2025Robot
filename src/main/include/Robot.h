@@ -79,7 +79,7 @@ public:
   // Photon Variables
   bool targetDetected = false;
   double targetYaw = 0.0;
-  photon::PhotonCamera camera{"photonvision"};
+  photon::PhotonCamera camera{"USBCamera"};
   double fotonTargetX = 0.0;
   double fotonTargetY = 0.0;
   double fotonTargetYaw = 0.0;
