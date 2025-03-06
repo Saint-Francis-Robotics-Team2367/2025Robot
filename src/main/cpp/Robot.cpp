@@ -39,7 +39,11 @@ void Robot::RobotPeriodic()
             targetYaw = target.GetYaw();
             targetVisible = true;
             targetDetected = result.HasTargets();
-
+            double targetX = photonJunk.getTargetx(target);
+            double targetY = photonJunk.getTargety(target);
+            double distanceToTarget = photonJunk.getDistanceToTarget(target);
+            double distanceToWall = photonJunk.getDistanceToWall(target);
+                
             frc::SmartDashboard::PutNumber("Target X", target.GetBestCameraToTarget().Translation().X().value());
             fotonTargetX = target.GetBestCameraToTarget().Translation().X().value();
             frc::SmartDashboard::PutNumber("Target Y", target.GetBestCameraToTarget().Translation().Y().value());
@@ -58,7 +62,6 @@ void Robot::RobotPeriodic()
         fotonTargetYaw = 0.0;
       }
     }
-
 }
 
 void Robot::AutonomousInit()
