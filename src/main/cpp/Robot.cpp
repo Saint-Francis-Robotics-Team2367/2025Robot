@@ -81,8 +81,6 @@ void Robot::TeleopPeriodic()
   bool scoreCoral = ctr.GetCrossButton(); // TEST THIS
   bool intakeCoral = ctr.GetTriangleButton();
 
-  bool elevatorUp = (dPad == 0);
-  bool elevatorDown = (dPad == 180);
   
   // Co-driver
   bool stowClimber = ctrOperator.GetCircleButtonPressed();
@@ -90,11 +88,32 @@ void Robot::TeleopPeriodic()
   bool climb = ctrOperator.GetSquareButton();
   bool reverseClimb = ctrOperator.GetTriangleButton();
   int dPadOperator = ctrOperator.GetPOV();
-
+  
   // Driving Modes
   double offSet = 0;
   double targetDistance = 0; // CHECK THIS
   double zeroSetpoint = 0;
+
+
+  if(dPadOperator==90) {
+    coralside = 1;
+  }
+  else if(dPadOperator==270){
+    coralside = 0;
+  }
+
+  if(ctrOperator.GetCrossButton()) {
+    corallevel = 1;
+  }
+  else if(ctrOperator.GetSquareButton()) {
+    corallevel = 2;
+  }
+  else if(ctrOperator.GetTriangleButton()) {
+    corallevel = 3;
+  }
+  else if(ctrOperator.GetCircleButton()) {
+    corallevel = 4;
+  }
 
   if (alignLimelight && limelight1.isTargetDetected2()) { // Alignment Mode
     if (limelight1.getTagType()==Limelight::REEF) {
@@ -109,6 +128,7 @@ void Robot::TeleopPeriodic()
     mHeadingController.setHeadingControllerState(SwerveHeadingController::ALIGN);
     mHeadingController.setSetpoint(zeroSetpoint);
     rot = mHeadingController.calculate(mGyro.getBoundedAngleCW().getDegrees());
+    mSuperstructure.mElevator.setState(corallevel, false);
   }
   else if (alignLimelight && limelight2.isTargetDetected2()) { // Alignment Mode
     if (limelight2.getTagType()==Limelight::REEF) {
@@ -158,56 +178,6 @@ void Robot::TeleopPeriodic()
   if (intakeCoral) {
     mSuperstructure.intakeCoral();
   }
-  else if (elevatorUp) {
-    if (elevatorUp && !ctr.GetL2Button()) {
-      holdTimer.Start();
-      // While dPad is elevatorUp
-      while (elevatorUp) {
-        elevatorUp = (ctr.GetPOV() == 0);
-        // If the timer has been doing for more than second, go to level 4
-        if (holdTimer.Get().value() > 1.0) {
-          mSuperstructure.mElevator.setState(4, false);
-          break;
-        }
-        frc::SmartDashboard::PutNumber("dPad val", ctr.GetPOV());
-        frc::SmartDashboard::PutNumber("Hold Timer", holdTimer.Get().value());
-      }
-      // else move up one level
-      if (holdTimer.Get().value() < 1.0) {
-        mSuperstructure.elevatorUp(false);
-      }
-      holdTimer.Stop();
-      holdTimer.Reset();
-    }
-    else if (ctr.GetL2Button() && elevatorUp) {
-      mSuperstructure.elevatorUp(true);
-    }
-  }
-  else if (elevatorDown) {
-    if (elevatorDown && !ctr.GetL2Button()) {
-      holdTimer.Start();
-      // Check if dPad is telling the elevator to go down
-      while (elevatorDown) {
-        elevatorDown = (ctr.GetPOV() == 180);
-        // Check if dPad has been in the down value for a second, if so, go to level 1
-        if (holdTimer.Get().value() > 1.0) {
-          mSuperstructure.mElevator.setState(1, false);
-          break;
-        }
-        frc::SmartDashboard::PutNumber("dPad val", ctr.GetPOV());
-        frc::SmartDashboard::PutNumber("Hold Timer", holdTimer.Get().value());
-      }
-      // else just move down one level
-      if (holdTimer.Get().value() < 1.0) {
-        mSuperstructure.elevatorDown(false);
-      }
-      holdTimer.Stop();
-      holdTimer.Reset();
-    }
-    else if (elevatorDown && ctr.GetL2Button()) {
-      mSuperstructure.elevatorDown(true);
-    }
-  }
   else if (scoreCoral) {
     mSuperstructure.scoreCoral();
   }
@@ -237,7 +207,6 @@ void Robot::TeleopPeriodic()
     mSuperstructure.mIntake.intakeMotor.Set(0);
     mSuperstructure.mIntake.angleMotor.Set(0);
   }
-  
   // Smart Dashboard Info
   frc::SmartDashboard::PutNumber("Gyro Position", mGyro.getBoundedAngleCW().getDegrees());
   frc::SmartDashboard::PutBoolean("aligned?", align.isAligned(limelight1));
@@ -253,6 +222,14 @@ void Robot::TeleopPeriodic()
   frc::SmartDashboard::PutNumber("ty2", limelight2.getTY());
   frc::SmartDashboard::PutNumber("distance1", limelight1.getDistanceToWall());
   frc::SmartDashboard::PutNumber("distance2", limelight2.getDistanceToWall());
+
+  frc::SmartDashboard::PutNumber("Elevator state", corallevel);
+  if(coralside == 1) {
+    frc::SmartDashboard::PutString("Coral side", "Right");
+  }
+  else {
+    frc::SmartDashboard::PutString("Coral side", "Left");
+  }
 }
 
 void Robot::DisabledInit()

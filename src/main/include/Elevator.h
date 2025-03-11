@@ -42,4 +42,5 @@ class Elevator {
         rev::spark::SparkRelativeEncoder enc2 = motor2.GetEncoder();
         rev::spark::SparkMaxConfig config2{};
         rev::spark::SparkClosedLoopController elevatorCTR2 = motor2.GetClosedLoopController();
+
 };
