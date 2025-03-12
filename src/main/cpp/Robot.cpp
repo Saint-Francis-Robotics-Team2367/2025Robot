@@ -71,6 +71,10 @@ void Robot::TeleopPeriodic()
   double rightX = ControlUtil::deadZoneQuadratic(ctr.GetRightX(), ctrDeadzone);
   double rot = 0;
 
+  if(ctrOperator.GetL1ButtonPressed()) {
+    scorecoral = !scorecoral;
+  }
+
   // Driver
   int dPad = ctr.GetPOV();
   bool rumbleController = false; //ADD THIS
@@ -128,7 +132,7 @@ void Robot::TeleopPeriodic()
     mHeadingController.setHeadingControllerState(SwerveHeadingController::ALIGN);
     mHeadingController.setSetpoint(zeroSetpoint);
     rot = mHeadingController.calculate(mGyro.getBoundedAngleCW().getDegrees());
-    mSuperstructure.mElevator.setState(corallevel, false);
+    mSuperstructure.mElevator.setState(corallevel, !scorecoral);
   }
   else if (alignLimelight && limelight2.isTargetDetected2()) { // Alignment Mode
     if (limelight2.getTagType()==Limelight::REEF) {

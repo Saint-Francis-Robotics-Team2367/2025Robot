@@ -87,4 +87,5 @@ public:
 
   int corallevel = 0;
   int coralside = 0;
+  bool scorecoral = true;
 };
