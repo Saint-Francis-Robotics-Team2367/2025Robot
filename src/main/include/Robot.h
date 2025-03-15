@@ -59,7 +59,6 @@ public:
 
   Limelight::Alliance alliance;
   Limelight limelight1;
-  Limelight limelight2;
 
   // For Auto Align
   SwerveAlign align;

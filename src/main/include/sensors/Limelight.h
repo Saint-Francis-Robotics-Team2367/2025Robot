@@ -35,9 +35,8 @@ public:
     Alliance alliance;
     TagType tagType;
 
-    Limelight(std::string name, Alliance a) { // TEST THIS
+    Limelight(std::string name) { // TEST THIS
         limelightName = name;
-        alliance = a;
     }
 
     bool isTargetDetected() {
