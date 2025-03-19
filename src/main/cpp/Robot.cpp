@@ -23,15 +23,7 @@ void Robot::RobotInit()
   frc::SmartDashboard::PutData("Alliance Color", &allianceChooser);
 
   // Determines alliance color
-  std::string allianceColor = allianceChooser.GetSelected();
-  if (allianceColor == "RED") {
-    // alliance = Limelight::Alliance::RED;
-    allianceIsRed = true;
-  }
-  else {
-    // alliance = Limelight::Alliance::BLUE;
-    allianceIsRed = false;
-  }
+  
   
   // limelight2 = Limelight("two", alliance);
 
@@ -64,6 +56,16 @@ void Robot::AutonomousInit()
 
   std::string start_pos = positionChooser.GetSelected();
   std::string reef_pos = reefChooser.GetSelected();
+
+  std::string allianceColor = allianceChooser.GetSelected();
+  if (allianceColor == "RED") {
+    // alliance = Limelight::Alliance::RED;
+    allianceIsRed = true;
+  }
+  else {
+    // alliance = Limelight::Alliance::BLUE;
+    allianceIsRed = false;
+  }
 
   // Auto path choosing
   if(start_pos=="1" && reef_pos=="A") {
