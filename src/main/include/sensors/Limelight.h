@@ -90,8 +90,6 @@ public:
                 return PROCESSOR;
             } else if (tagID == 4 || tagID == 5 || tagID == 14 || tagID == 15) {
                 return BARGE;
-            } else {
-                return REEF;
             }
         }
     }
