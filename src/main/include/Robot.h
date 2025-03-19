@@ -11,6 +11,7 @@
 
 #include "util/ShuffleUI.h"
 #include <thread>
+#include <memory>
 
 #include "util/ControlUtil.h"
 #include "sensors/NavX.h"
@@ -58,8 +59,8 @@ public:
   Superstructure mSuperstructure;
 
   Limelight::Alliance alliance;
-  Limelight limelight1 = Limelight("one");
-  Limelight limelight2 = Limelight("two");
+  Limelight* limelight1 = nullptr;
+  Limelight* limelight2 = nullptr;
 
   // For Auto Align
   SwerveAlign align;
@@ -111,4 +112,9 @@ public:
   const std::string kAutoReefD = "D";
   const std::string kAutoReefE = "E";
   const std::string kAutoReefF = "F";
+
+  ~Robot() {
+    delete limelight1;
+    delete limelight2;
+  }
 };

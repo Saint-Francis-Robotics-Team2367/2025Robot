@@ -8,6 +8,7 @@
 #include "geometry/Pose3d.h"
 #include "Constants.h"
 #include <frc/DriverStation.h>
+#include <memory>
 
 class Limelight {
 
@@ -37,6 +38,10 @@ public:
 
     Limelight(std::string name){
         limelightName = name;
+    }
+
+    ~Limelight() {
+        // Destructor to clean up resources if needed
     }
 
     bool isTargetDetected() {

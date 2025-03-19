@@ -14,8 +14,11 @@ void Robot::RobotInit()
   mSuperstructure.init();
   mGyro.init();
   frc::CameraServer::StartAutomaticCapture();
-  limelight1.setPipelineIndex(0);
-  limelight2.setPipelineIndex(0);
+  limelight1 = new Limelight("one");
+  limelight2 = new Limelight("two");
+
+  limelight1->setPipelineIndex(0);
+  limelight2->setPipelineIndex(0);
 
   // Choosers
   allianceChooser.SetDefaultOption("Red Alliance", redAlliance);
@@ -210,13 +213,13 @@ void Robot::TeleopPeriodic()
   double zeroSetpoint = 0;
 
   if (alignLimelight) { // Alignment Mode // LL1 is reef
-    if(limelight1.isTargetDetected2()){
-      if (limelight1.getTagType()==Limelight::REEF) {
+    if(limelight1->isTargetDetected2()){
+      if (limelight1->getTagType()==Limelight::REEF) {
         offSet = 0.0381; // meters
       }
       targetDistance = 0.5;//set this
-      zeroSetpoint = limelight1.getAngleSetpoint();
-      ChassisSpeeds speeds = align.autoAlign(limelight1, targetDistance, offSet);
+      zeroSetpoint = limelight1->getAngleSetpoint();
+      ChassisSpeeds speeds = align.autoAlign(*limelight1, targetDistance, offSet);
       vx = speeds.vxMetersPerSecond;
       vy = speeds.vyMetersPerSecond;
       fieldOriented = false;
@@ -224,13 +227,13 @@ void Robot::TeleopPeriodic()
       mHeadingController.setSetpoint(zeroSetpoint);
       rot = mHeadingController.calculate(mGyro.getBoundedAngleCW().getDegrees());
     }
-    if(limelight2.isTargetDetected2()){ // Alignment Mode // LL2 is coral station
-      if (limelight2.getTagType()==Limelight::REEF) {
+    if(limelight2->isTargetDetected2()){ // Alignment Mode // LL2 is coral station
+      if (limelight2->getTagType()==Limelight::REEF) {
         offSet = 0.0381; // meters
       }
       targetDistance = 0.5; // set this
-      zeroSetpoint = limelight2.getAngleSetpoint();
-      ChassisSpeeds speeds = align.autoAlign(limelight2, targetDistance, offSet);
+      zeroSetpoint = limelight2->getAngleSetpoint();
+      ChassisSpeeds speeds = align.autoAlign(*limelight2, targetDistance, offSet);
       vx = speeds.vxMetersPerSecond;
       vy = speeds.vyMetersPerSecond;
       fieldOriented = false;
@@ -382,12 +385,12 @@ void Robot::TeleopPeriodic()
   frc::SmartDashboard::PutNumber("endeffector endcorder", mSuperstructure.mEndEffector.angleMotor1.GetEncoder().GetPosition());
   frc::SmartDashboard::PutNumber("intake order", mSuperstructure.mIntake.angleMotor.GetEncoder().GetPosition());
 
-  // frc::SmartDashboard::PutNumber("tx1", limelight1.getTX());
-  // frc::SmartDashboard::PutNumber("ty1", limelight1.getTX());
-  // frc::SmartDashboard::PutNumber("tx2", limelight2.getTY());
-  // frc::SmartDashboard::PutNumber("ty2", limelight2.getTY());
-  // frc::SmartDashboard::PutNumber("distance1", limelight1.getDistanceToWall());
-  // frc::SmartDashboard::PutNumber("distance2", limelight2.getDistanceToWall());
+  // frc::SmartDashboard::PutNumber("tx1", limelight1->getTX());
+  // frc::SmartDashboard::PutNumber("ty1", limelight1->getTX());
+  // frc::SmartDashboard::PutNumber("tx2", limelight2->getTY());
+  // frc::SmartDashboard::PutNumber("ty2", limelight2->getTY());
+  // frc::SmartDashboard::PutNumber("distance1", limelight1->getDistanceToWall());
+  // frc::SmartDashboard::PutNumber("distance2", limelight2->getDistanceToWall());
 }
 
 void Robot::DisabledInit()
