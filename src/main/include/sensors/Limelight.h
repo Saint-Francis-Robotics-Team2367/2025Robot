@@ -82,7 +82,7 @@ public:
     TagType getTagType() {
         if(isTargetDetected2()) {
             int tagID = getTagID();
-            if (tagID >= 10 && tagID <= 22) {
+            if ((tagID >= 6 && tagID <= 11) || (tagID>=17 && tagID<=22)) {
                 return REEF;
             } else if (tagID == 1 || tagID == 2 || tagID == 12 || tagID == 13) {
                 return CORALSTATION;
