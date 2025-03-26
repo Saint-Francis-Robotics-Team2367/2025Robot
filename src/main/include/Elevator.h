@@ -6,8 +6,8 @@
 #include <rev/config/SparkMaxConfig.h>
 #include <array>
 
-#define elevatorID1 9
-#define elevatorID2 11
+#define elevatorID1 3
+#define elevatorID2 14
 
 class Elevator {
     public:
