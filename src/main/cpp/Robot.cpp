@@ -10,7 +10,7 @@
 
 void Robot::RobotInit()
 {
-  mDrive.initModules();
+  //mDrive.initModules();
   mGyro.init();
   // climber.init();
   elevator.init();
@@ -37,9 +37,9 @@ void Robot::RobotPeriodic()
 
 void Robot::AutonomousInit()
 {
-  mDrive.state = DriveState::Auto;
+  //mDrive.state = DriveState::Auto;
   mGyro.init();
-  mDrive.enableModules();
+  //mDrive.enableModules();
   
   std::string start_pos = start_pos_chooser.GetSelected();
   std::string reef_pos = reef_pos_chooser.GetSelected();
@@ -107,11 +107,12 @@ void Robot::AutonomousPeriodic()
 }
 void Robot::TeleopInit()
 {
-  mDrive.state = DriveState::Teleop;
-
-  mDrive.enableModules();
+  //mDrive.state = DriveState::Teleop;
+  elevator.startPoint = elevator.motor.GetEncoder().GetPosition();
+  elevator.CoralLevel4 =  109.287+elevator.startPoint;
+  //mDrive.enableModules();
   mGyro.init();
-  mDrive.resetOdometry(frc::Translation2d(0_m, 0_m), frc::Rotation2d(0_rad));
+  //mDrive.resetOdometry(frc::Translation2d(0_m, 0_m), frc::Rotation2d(0_rad));
 
   mHeadingController.setHeadingControllerState(SwerveHeadingController::OFF);
   xStickLimiter.reset(0.0);
@@ -168,19 +169,31 @@ void Robot::TeleopPeriodic()
     rot = mHeadingController.calculate(mGyro.getBoundedAngleCW().getDegrees());
   }
 
-  frc::SmartDashboard::PutNumber("encoder", elevator.motor2.GetEncoder().GetPosition());
-  if (ctr.GetR1Button()) {
-    elevator.motor2.Set(0.1);
-    elevator.motor.Set(0.1);
+  frc::SmartDashboard::PutNumber("encoder", elevator.motor.GetEncoder().GetPosition());
+  if(ctr.GetCrossButtonPressed()){
+    elevator.elevatorCTR.SetReference(elevator.startPoint, rev::spark::SparkLowLevel::ControlType::kPosition);
+    elevator.elevatorCTR2.SetReference(-elevator.startPoint, rev::spark::SparkLowLevel::ControlType::kPosition);
   }
-  else if (ctr.GetR2Button()) {
-    elevator.motor2.Set(-0.1);
-    elevator.motor.Set(-0.1);
+  if(ctr.GetTriangleButtonPressed()){
+    elevator.elevatorCTR.SetReference(elevator.CoralLevel4, rev::spark::SparkLowLevel::ControlType::kPosition);
+    elevator.elevatorCTR2.SetReference(-elevator.CoralLevel4, rev::spark::SparkLowLevel::ControlType::kPosition);
   }
-  else {
-    elevator.motor2.Set(0);
-    elevator.motor.Set(0);
+  if(ctr.GetCircleButtonPressed()){
+    elevator.disable();
   }
+
+  // if (ctr.GetR1Button()) {
+  //   elevator.moto
+  //   elevator.motor.Set(-0.1);
+  // }
+  // else if (ctr.GetR2Button()) {
+  //   elevator.motor2.Set(-0.1);
+  //   elevator.motor.Set(0.1);
+  // }
+  // else {
+  //   elevator.motor2.Set(0);
+  //   elevator.motor.Set(0);
+  // }
   // if (ctr.GetCircleButton()) {
   //   climber.climb();
   // }
@@ -198,21 +211,21 @@ void Robot::TeleopPeriodic()
   }
 
   // Drive function
-  mDrive.Drive(
-      ChassisSpeeds(leftX * moduleMaxFPS, leftY * moduleMaxFPS, rot),
-      mGyro.getBoundedAngleCCW(),
-      mGyro.gyro.IsConnected(),
-      cleanDriveAccum);
-  mDrive.updateOdometry();
-  frc::SmartDashboard::PutNumber("driveX", mDrive.getOdometryPose().X().value());
-  frc::SmartDashboard::PutNumber("driveY", mDrive.getOdometryPose().Y().value());
+  // mDrive.Drive(
+  //     ChassisSpeeds(leftX * moduleMaxFPS, leftY * moduleMaxFPS, rot),
+  //     mGyro.getBoundedAngleCCW(),
+  //     mGyro.gyro.IsConnected(),
+  //     cleanDriveAccum);
+  // mDrive.updateOdometry();
+  // frc::SmartDashboard::PutNumber("driveX", mDrive.getOdometryPose().X().value());
+  // frc::SmartDashboard::PutNumber("driveY", mDrive.getOdometryPose().Y().value());
   // frc::SmartDashboard::PutBoolean("testtarget", limelight.isTargetDetected());
 }
 
 void Robot::DisabledInit()
 {
-  mDrive.state = DriveState::Disabled;
-  mDrive.stopModules();
+  // mDrive.state = DriveState::Disabled;
+  // mDrive.stopModules();
 }
 void Robot::DisabledPeriodic() {}
 

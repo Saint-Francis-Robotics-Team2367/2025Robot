@@ -12,11 +12,11 @@
 class Elevator {
     public:
         // Need to be changed, setpoints in rotations
-        double startPoint = 0.0;
+        double startPoint = 13.357;
         double CoralLevel1 = 8.0;
         double CoralLevel2 = 22.0; 
         double CoralLevel3 = 38.0;
-        double CoralLevel4 = 52.0;
+        double CoralLevel4 =  109.287+startPoint;
         double CoralStation = 27.5;
         double AlgaeLevel1 = 8.0; 
         double AlgaeLevel2 = 15.0; 
