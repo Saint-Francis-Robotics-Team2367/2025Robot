@@ -44,13 +44,14 @@ public:
   frc::PS5Controller ctr = frc::PS5Controller(0);
   //frc::PS5Controller ctrOperator = frc::PS5Controller(1);
   NavX mGyro = NavX();
-  //SwerveDrive mDrive = SwerveDrive(mGyro);
+  SwerveDrive mDrive = SwerveDrive(mGyro);
   pathplanner::RobotConfig pathConfig = pathplanner::RobotConfig::fromGUISettings();
   frc::SendableChooser<Trajectory::autos> mChooser;
   // Trajectory mTrajectory = Trajectory(mDrive, mGyro, limelight, pathConfig);
 
   // Climber climber;
   Elevator elevator;
+  float elevatorLimiter = 1.0;
 
   //CANivore
   // ctre::phoenix6::CANBus canbus{"Drivetrain"};

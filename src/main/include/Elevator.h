@@ -13,22 +13,20 @@ class Elevator {
     public:
         // Need to be changed, setpoints in rotations
         double startPoint = 13.357;
-        double CoralLevel1 = 8.0;
-        double CoralLevel2 = 22.0; 
-        double CoralLevel3 = 38.0;
+        //update these values
+        double CoralLevel1 = 8.0+startPoint;
+        double CoralLevel2 = 22.0+startPoint; 
+        double CoralLevel3 = 38.0+startPoint;
         double CoralLevel4 =  109.287+startPoint;
-        double CoralStation = 27.5;
-        double AlgaeLevel1 = 8.0; 
-        double AlgaeLevel2 = 15.0; 
+        double CoralStation = 27.5+startPoint;
 
-        std::array<double, 8> levelHeight{startPoint, CoralLevel1, CoralLevel2, CoralLevel3, CoralLevel4, CoralStation, AlgaeLevel1, AlgaeLevel2};
-
-        int currentState = 0.0;
+        int currentState = 0;
         double setpointState;
 
         void init();
-        void setState(int setpointState, bool algae); // 0 = start, 1 = level 1, 2 = level 2, 3 = level 3, 4 = level 4, 5 = coral station
+        void setState(int setpointState); // 0 = start, 1 = level 1, 2 = level 2, 3 = level 3, 4 = level 4, 5 = coral station
         void runMotor(double speed);
+        void updateSetpoints();
         void disable();
         int getCurrentState();
 
