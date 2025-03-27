@@ -54,18 +54,51 @@ void Robot::TeleopInit()
 }
 void Robot::TeleopPeriodic()
 {
-  /*if (ctr.GetCircleButtonPressed()) {
-    mDrive.autoMove(PI/2, 100);
+  frc::SmartDashboard::PutNumber("velocity encoder", mIntake.intakeMotor1.GetEncoder().GetVelocity());
+  frc::SmartDashboard::PutNumber("position encoder", mIntake.intakeMotor1.GetEncoder().GetPosition());
+  /*frc::SmartDashboard::PutNumber("red", cSensor.getcolor().red);
+  frc::SmartDashboard::PutNumber("green", cSensor.getcolor().green);
+  frc::SmartDashboard::PutNumber("blue", cSensor.getcolor().blue);
+  frc::SmartDashboard::PutNumber("distance", cSensor.GetProximity());*/
+  frc::SmartDashboard::PutBoolean("target", cSensor.isTarget());
+
+  if (timerStarted && timer.Get().value() > 2.0){
+      mIntake.setState(EndEffector::STOP);
+      timer.Stop();
+      timer.Reset();
+      timerStarted = false;
   }
-  */
-  if(ctr.GetSquareButton()) {
-    mIntake.setIntakeState(Intake::IN);
+
+  if (squareButton == true){
+    if (cSensor.isTarget()){
+      if (timerStarted != true) {
+        timer.Reset();
+        timer.Start();
+        timerStarted = true;
+      }
+      squareButton = false;
+    }
   }
-  if (ctr.GetCircleButton()) {
-    mIntake.setIntakeState(Intake::CLEAR);
+  
+  if(ctr.GetSquareButtonPressed()) {
+    bool squareButton = true;
+    mIntake.setState(EndEffector::EndEffectorState::INTAKE);
   }
-  if(ctr.GetTriangleButton()) {
-    mIntake.setIntakeState(Intake::STOP);
+
+
+  
+  else if (ctr.GetCircleButtonPressed()) {
+    if (timerStarted != true) {
+      timer.Reset();
+      timer.Start();
+    }
+
+    mIntake.setState(EndEffector::EndEffectorState::SCORE);
+    timerStarted = true;
+  }
+
+  else if(ctr.GetCrossButtonPressed()){
+    mIntake.setState(EndEffector::EndEffectorState::STOP);
   }
   
   auto startTime = frc::Timer::GetFPGATimestamp();

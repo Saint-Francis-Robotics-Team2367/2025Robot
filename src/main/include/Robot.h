@@ -25,7 +25,8 @@
 #include "util/TimeDelayButton.h"
 #include "sensors/Limelight.h"
 
-#include "Intake.h"
+#include "EndEffector.h"
+#include "sensors/ColorSensor.h"
 
 class Robot : public frc::TimedRobot
 {
@@ -53,7 +54,15 @@ public:
   //frc::PS5Controller ctrOperator = frc::PS5Controller(1);
   NavX mGyro = NavX();
   SwerveDrive mDrive = SwerveDrive(mGyro);
-  Intake mIntake = Intake();
+  EndEffector mIntake;
+
+  static constexpr auto i2cPort = frc::I2C::Port::kOnboard;
+  ColorSensor cSensor = ColorSensor(i2cPort);
+  rev::ColorSensorV3 color = rev::ColorSensorV3(frc::I2C::Port::kOnboard);
+
+  bool timerStarted = false;
+  frc::Timer timer = frc::Timer();
+  bool squareButton = false;
   
   //Limelight aLimelight, bLImelight;             aLimelight -->  Limelight Agent 1/A,    bLimelight --> Limelight Agent 2/B
   Limelight aLimelight = Limelight("FrontLimelight", 30, 5);  //Constructor Attribute Initialisation
