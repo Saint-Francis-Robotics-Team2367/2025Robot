@@ -7,28 +7,21 @@
 #include <rev/config/SmartMotionConfig.h>
 #include <rev/ClosedLoopSlot.h>
 
-#define scoringMotorID 14
-#define angleMotorID 15
-#define angleMotor2ID 17
+#define scoringMotor1ID 14
+#define scoringMotor2ID 15
 
 class EndEffector {
 
 public:
-    rev::spark::SparkMax scoringMotor = rev::spark::SparkMax {scoringMotorID, rev::spark::SparkLowLevel::MotorType::kBrushless}; 
-    rev::spark::SparkMaxConfig scoringConfig{};
-    rev::spark::SparkClosedLoopController scoringCTR = scoringMotor.GetClosedLoopController();
-    rev::spark::SparkRelativeEncoder scoringEnc = scoringMotor.GetEncoder();
-
-    rev::spark::SparkMax angleMotor1 = rev::spark::SparkMax {angleMotorID, rev::spark::SparkLowLevel::MotorType::kBrushless};
-    rev::spark::SparkMax angleMotor2 = rev::spark::SparkMax {angleMotor2ID, rev::spark::SparkLowLevel::MotorType::kBrushless};
-
-    rev::spark::SparkMaxConfig angle1Config{};
-    rev::spark::SparkMaxConfig angle2Config{};
-
-    rev::spark::SparkClosedLoopController angleCTR1 = angleMotor1.GetClosedLoopController();
-    rev::spark::SparkClosedLoopController angleCTR2 = angleMotor2.GetClosedLoopController();
-    rev::spark::SparkRelativeEncoder angleEnc1 = angleMotor1.GetEncoder();
-    rev::spark::SparkRelativeEncoder angleEnc2 = angleMotor2.GetEncoder();
+    rev::spark::SparkMax scoringMotor1 = rev::spark::SparkMax {scoringMotor1ID, rev::spark::SparkLowLevel::MotorType::kBrushless}; 
+    rev::spark::SparkMaxConfig scoringConfig1{};
+    rev::spark::SparkClosedLoopController scoringCTR1 = scoringMotor1.GetClosedLoopController();
+    rev::spark::SparkRelativeEncoder scoringEnc1 = scoringMotor1.GetEncoder();
+    
+    rev::spark::SparkMax scoringMotor2 = rev::spark::SparkMax {scoringMotor2ID, rev::spark::SparkLowLevel::MotorType::kBrushless};
+    rev::spark::SparkMaxConfig scoringConfig2{};
+    rev::spark::SparkClosedLoopController scoringCTR2 = scoringMotor2.GetClosedLoopController();
+    rev::spark::SparkRelativeEncoder scoringEnc2 = scoringMotor2.GetEncoder();
 
     double velocity = 5;
     double coralStation = 0;
