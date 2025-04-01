@@ -11,7 +11,6 @@
 void Robot::RobotInit()
 {
   mDrive.initModules();
-  mGyro.init();
   limelight.setPipelineIndex(0);
   frc::CameraServer::StartAutomaticCapture();
 }
@@ -44,7 +43,6 @@ void Robot::AutonomousPeriodic()
 void Robot::TeleopInit()
 {
   mDrive.state = DriveState::Teleop;
-  
   limelight.setPipelineIndex(0);
   limelight.isTargetDetected();
   limelight.setLEDMode(0);
@@ -59,11 +57,17 @@ void Robot::TeleopInit()
 }
 void Robot::TeleopPeriodic()
 {
-  limelight.getTX();
-  limelight.getTY();
-  limelight.getDistanceToWall();
+  bool fieldOriented = false;
+  fieldOriented = mGyro.gyro.IsConnected();
+  frc::SmartDashboard::PutNumber("distance", limelight.getDistanceToWall());
+  frc::SmartDashboard::PutNumber("ty", limelight.getTY());
+  frc::SmartDashboard::PutNumber("tx", limelight.getTX());
+  frc::SmartDashboard::PutBoolean("aligned?", align.isAligned(limelight));
 
   auto startTime = frc::Timer::GetFPGATimestamp();
+  double vx = 0;
+  double vy = 0;
+
   // Controller inputs
   double leftX = ControlUtil::deadZonePower(ctr.GetLeftX(), ctrDeadzone, 1);
   double leftY = ControlUtil::deadZonePower(-ctr.GetLeftY(), ctrDeadzone, 1);
@@ -79,55 +83,59 @@ void Robot::TeleopPeriodic()
   // Driver Information
 
   // Teleop States
-  bool driveTranslating = !(leftX == 0 && leftY == 0);
-  bool driveTurning = !(rightX == 0);
   double rot = rightX * moduleMaxRot * 2;
 
   //Decide drive modes
-  if (ctr.GetTriangleButton()) // ALIGN(scoring) mode
-  {
-      Pose3d target = limelight.getTargetPoseRobotSpace();
-      frc::SmartDashboard::PutNumber("target y", target.y);
-      frc::SmartDashboard::PutNumber("target x", target.x);
-      double angleOffset = limelight.getTX();
-      double zeroSetpoint = 0;
-      if (angleOffset>0) {
-        zeroSetpoint = mGyro.getBoundedAngleCW().getDegrees() + angleOffset;
-      }
-      else {
-        zeroSetpoint = mGyro.getBoundedAngleCCW().getDegrees() - angleOffset;
-      }
-      frc::SmartDashboard::PutNumber("steer encoder position", mDrive.mFrontLeft.steerEnc.getAbsolutePosition().getDegrees());
-      frc::SmartDashboard::PutNumber("Gyro position", mGyro.getBoundedAngleCCW().getDegrees());
-      mHeadingController.setHeadingControllerState(SwerveHeadingController::ALIGN);
-      mHeadingController.setSetpoint(zeroSetpoint);
+  double zeroSetpoint = 0;
+
+  Pose3d apriltagPose = limelight.getTargetPoseRobotSpace();
+
+  frc::SmartDashboard::PutNumber("aprilx", apriltagPose.x);
+  frc::SmartDashboard::PutNumber("aprily", apriltagPose.y);
+  frc::SmartDashboard::PutNumber("aprilz", apriltagPose.z);
+  
+  if (ctr.GetR2Button()) {
+    double offSet = 0.381;
+    ChassisSpeeds speeds = align.autoAlign(limelight, mHeadingController, 1, offSet);
+    frc::SmartDashboard::PutNumber("strafe", speeds.vyMetersPerSecond);
+    vx = speeds.vxMetersPerSecond;
+    vy = speeds.vyMetersPerSecond;
+    frc::SmartDashboard::PutNumber("vx", vx);
+    frc::SmartDashboard::PutNumber("vy", vy);
+    fieldOriented = false;
+    zeroSetpoint = 0;
+    frc::SmartDashboard::PutNumber("Gyro position", mGyro.getBoundedAngleCCW().getDegrees());
+    mHeadingController.setHeadingControllerState(SwerveHeadingController::ALIGN);
+    mHeadingController.setSetpoint(zeroSetpoint);
+    rot = mHeadingController.calculate(mGyro.getBoundedAngleCW().getDegrees());
   }
   else // Normal driving mode
   {
     mHeadingController.setHeadingControllerState(SwerveHeadingController::OFF);
+    vx = leftX * moduleMaxFPS;
+    vy = leftY * moduleMaxFPS;
   }
-
-  // Output heading controller if used
-  if (mHeadingController.getHeadingControllerState() != SwerveHeadingController::OFF) {
-    rot = mHeadingController.calculate(mGyro.getBoundedAngleCW().getDegrees());
-  }
-
   // Gyro Resets
-  if (ctr.GetCrossButtonReleased())
-  {
+  if (ctr.GetCrossButtonReleased()) {
     mGyro.init();
+  }
+
+  if (align.isAligned(limelight)) {
+    mGyro.setYaw(0);
   }
 
   // Drive function
   mDrive.Drive(
-      ChassisSpeeds(leftX * moduleMaxFPS, leftY * moduleMaxFPS, -rot),
+      ChassisSpeeds(vx, vy, -rot),
       mGyro.getBoundedAngleCCW(),
-      mGyro.gyro.IsConnected(),
+      fieldOriented,
       cleanDriveAccum);
   mDrive.updateOdometry();
+  frc::SmartDashboard::PutNumber("Gyro position", mGyro.getBoundedAngleCCW().getDegrees());
+  frc::SmartDashboard::PutNumber("vx", vx);
+  frc::SmartDashboard::PutNumber("vy", vy);
   frc::SmartDashboard::PutNumber("driveX", mDrive.getOdometryPose().X().value());
   frc::SmartDashboard::PutNumber("driveY", mDrive.getOdometryPose().Y().value());
-  frc::SmartDashboard::PutBoolean("testtarget", limelight.isTargetDetected());
 }
 
 void Robot::DisabledInit()

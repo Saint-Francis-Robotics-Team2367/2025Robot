@@ -12,15 +12,49 @@ class Limelight {
 
 private:
     std::string limelightName;
-    double limelightMountAngle; // Measured in degrees
-    double limelightHeight; // Measured in inches
-    double tagHeight = 53; // Measured in inches
+    double limelightMountAngle = 20; // Measured in degrees
+    double limelightHeight = 12; // Measured in inches
+    
+    double reefTagHeight = 6.875; // Measured in inches
+    double coralStationTagHeight = 53.25; // Measured in inches
+    double processorTagHeight = 45.875; // Measured in inches
+    double bargeTagHeight = 69.0; // Measured in inches
+    
+    std::vector<int> redReefTargetIDs = {10, 11, 6, 7, 8, 9};
+    std::vector<int> blueReefTargetIDs = {21, 20, 19, 18, 17, 22};
+    std::vector<int> reefTargetAngles = {180, 240, 300, 0, 60, 120};
+
+    std::vector<int> redCoralStationTargetIDs = {1, 2};
+    std::vector<int> blueCoralStationTargetIDs = {12, 13};
+    int coralStationTargetAngle1 = 126;
+    int coralStationTargetAngle2 = 234;
+
+    int redProcessorTargetIDs = 3;
+    int blueProcessorTargetIDs = 16;
+    int processorAngle = 270;
+
+    std::vector<int> redBargeTargetIDs = {4, 14};
+    std::vector<int> blueBargeTargetIDs = {5, 15};
+    int bargeAngle = 0;
 
 public:
-    Limelight(std::string name, double mountAngle, double heightOffFloor){
+    enum Alliance{RED, BLUE};
+    enum TagType {REEF, CORALSTATION, PROCESSOR, BARGE};
+    
+    Alliance alliance;
+    TagType tagType;
+
+    Limelight(std::string name, int allianceOption){ // 0 is red alliance
         limelightName = name;
-        limelightMountAngle = mountAngle; // degrees
-        limelightHeight = heightOffFloor; // inches
+        tagType = REEF;
+        
+        if (allianceOption == 0){
+            alliance = RED;
+        }
+
+        else{
+            alliance = BLUE;
+        }
     }
 
     bool isTargetDetected() {
@@ -42,12 +76,9 @@ public:
     }
 
     double getTX() { // TX
-        if (isTargetDetected() == true)
-        {
-            double tx = LimelightHelpers::getTX("");
-            frc::SmartDashboard::PutNumber("Tx", tx);
-            return tx;
-        }
+        double tx = LimelightHelpers::getTX("");
+        frc::SmartDashboard::PutNumber("Tx", tx);
+        return tx;
     }
 
     double getTY() { // TY
@@ -57,28 +88,122 @@ public:
             frc::SmartDashboard::PutNumber("Ty", ty);
             return ty;
         }
+        return 0.0;
     }
 
-    double isTargetDetected2() {
-        return !(getTX()==0);
-    }
+    // sets the tag height based on the target ID by comparing it to the vectors of target IDs in different positions of the field
+    // returns the tag height in inches
 
-    double getDistanceToWall() { // perpendicular distance to wall in inches
-        if (isTargetDetected() == true)
-        {
-            double ty = LimelightHelpers::getTY("");
-            double angleToTagDegrees = limelightMountAngle + ty;
-            double angleToTagRadians = angleToTagDegrees * (PI / 180.0);
-            double distanceToWall = (tagHeight - limelightHeight) / tan(angleToTagRadians);
-            distanceToWall = distanceToWall + 0.4191; //added the distance between limelight and shooter
-            frc::SmartDashboard::PutNumber("distanceToWall", distanceToWall);
-            return distanceToWall;
+    TagType getTagType(){
+        //int tagID = 3;
+        int tagID = getTagID();
+        if(tagID<12){
+            alliance=RED;
         }
-        else {
-            return 0;
+        else{
+            alliance=BLUE;
         }
+        switch (alliance) {
+            case RED:
+                if(tagID<12 && tagID>5){
+                    tagType = REEF;
+                }
+                else if(tagID == 1 || tagID == 2){
+                    tagType = CORALSTATION;
+                }
+                else if(tagID == 3){
+                    tagType = PROCESSOR;
+                }
+                else if(tagID == 4 || tagID == 14){
+                    tagType = BARGE;
+                }
+                break;
+            case BLUE:
+                if(tagID<23 && tagID>16){
+                    tagType = REEF;
+                }
+                else if(tagID == 12 || tagID == 13){
+                    tagType = CORALSTATION;
+                }
+                else if(tagID == 16){
+                    tagType = PROCESSOR;
+                }
+                else if(tagID == 5 || tagID == 15){
+                    tagType = BARGE;
+                }
+                break;
+        }
+        return tagType;
     }
+    
+    double getTagHeight(){
 
+        double tagHeight; //Measured in inches
+        tagType = getTagType();
+        switch(tagType){
+            case REEF:
+                tagHeight = reefTagHeight;
+                break;
+            case CORALSTATION:
+                tagHeight = coralStationTagHeight;
+                break;
+            case PROCESSOR:
+                tagHeight = processorTagHeight;
+                break;
+            case BARGE:
+                tagHeight = bargeTagHeight;
+                break;
+        }
+        return tagHeight;
+
+    }
+    
+    // sets the angle setpoint based on the angle of the field element's tag ID
+    double setAngleSetpoint(){
+        
+        double angleSetpoint = 0;
+        tagType = getTagType();
+        int tagID = getTagID();
+        
+        switch(tagType){
+            case REEF:
+                if (alliance == RED){
+                    int redIndexAngle = std::find(redReefTargetIDs.begin(), redReefTargetIDs.end(), tagID) - redReefTargetIDs.begin();
+                    angleSetpoint = reefTargetAngles[redIndexAngle];
+                }
+
+                else{
+                    int blueIndexAngle = std::find(blueReefTargetIDs.begin(), blueReefTargetIDs.end(), tagID) - blueReefTargetIDs.begin();
+                    angleSetpoint = reefTargetAngles[blueIndexAngle];
+                }
+                break;
+            
+            case CORALSTATION:
+                if (tagID == 13 or tagID == 1){
+                    angleSetpoint = coralStationTargetAngle1;
+                }
+
+                else if (tagID == 12 or tagID == 2){
+                    angleSetpoint = coralStationTargetAngle2;
+                }
+                break;
+            
+            case PROCESSOR:
+                angleSetpoint = processorAngle;
+                break;
+            
+            case BARGE:
+                angleSetpoint = bargeAngle;
+                break;
+        }
+        
+        return angleSetpoint;
+    }
+    
+    double getDistanceToWall() { // perpendicular distance to wall in meters
+        return getTargetPoseRobotSpace().y;
+    }
+    
     double getAngleLimelightToTag() { // TY + limelight mount angle
         if (isTargetDetected() == true)
         {
@@ -137,9 +262,5 @@ public:
         output.y = output.z;
         output.z = -tempY;
         return output;
-    }
-
-    double moveAmt() { // inches
-        return tan(getTX() * (PI / 180.0)) * getDistanceToWall();
     }
 };
