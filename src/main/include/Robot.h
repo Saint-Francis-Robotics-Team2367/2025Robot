@@ -22,8 +22,10 @@
 #include <frc/GenericHID.h>
 #include "control/PowerModule.h"
 #include "SwerveDrive.h"
+#include "swerve/SwerveAlign.h"
 #include "util/TimeDelayButton.h"
 #include "sensors/Limelight.h"
+#include <ctre/phoenix6/CANBus.hpp>
 
 class Robot : public frc::TimedRobot
 {
@@ -53,7 +55,15 @@ public:
   SwerveDrive mDrive = SwerveDrive(mGyro);
   
   //Limelight
-  Limelight limelight = Limelight("", 30, 5);
+  Limelight limelight = Limelight("", Limelight::RED);
+
+  SwerveAlign align;
+  units::second_t timestamp = frc::Timer::GetFPGATimestamp();
+
+  //CANivore
+  ctre::phoenix6::CANBus canbus{"Drivetrain"};
+  ctre::phoenix6::CANBus::CANBusStatus canInfo = canbus.GetStatus();
+  float busUtil = canInfo.BusUtilization;
 
   // Teleop Controls
   float ctrPercent = 1.0;
