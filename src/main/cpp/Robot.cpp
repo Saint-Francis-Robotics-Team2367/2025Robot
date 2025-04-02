@@ -11,14 +11,30 @@
 void Robot::RobotInit()
 {
   mDrive.initModules();
-  limelight.setPipelineIndex(0);
+  mGyro.init();
+  // climber.init();
+  //elevator.init();
+  // limelight.setPipelineIndex(0);
   frc::CameraServer::StartAutomaticCapture();
+  start_pos_chooser.SetDefaultOption(kAutoStartDefault, kAutoStartDefault);
+  start_pos_chooser.AddOption(kAutoStartB, kAutoStartB);
+  start_pos_chooser.AddOption(kAutoStartC, kAutoStartC);
+  frc::SmartDashboard::PutData("Auto Start Position", &start_pos_chooser);
+
+  reef_pos_chooser.SetDefaultOption(kAutoReefDefault, kAutoReefDefault);
+  reef_pos_chooser.AddOption(kAutoReefB, kAutoReefB);
+  reef_pos_chooser.AddOption(kAutoReefC, kAutoReefC);
+  reef_pos_chooser.AddOption(kAutoReefD, kAutoReefD);
+  reef_pos_chooser.AddOption(kAutoReefE, kAutoReefE);
+  reef_pos_chooser.AddOption(kAutoReefF, kAutoReefF);
+  frc::SmartDashboard::PutData("Auto Reef Position", &reef_pos_chooser);
+
 }
 
 void Robot::RobotPeriodic()
 {
-  
-  limelight.isTargetDetected();
+  static cs::CvSink cvSink = frc::CameraServer::GetVideo();
+    static cs::CvSource outputStream = frc::CameraServer::PutVideo("Processed", 640, 480);
 }
 
 void Robot::AutonomousInit()
@@ -26,15 +42,66 @@ void Robot::AutonomousInit()
   mDrive.state = DriveState::Auto;
   mGyro.init();
   mDrive.enableModules();
- 
-  // if (frc::DriverStation::IsDSAttached()) {
-  //   mTraj.isRed = frc::DriverStation::GetAlliance() == frc::DriverStation::Alliance::kRed; // checks for alliance color
+  
+  std::string start_pos = start_pos_chooser.GetSelected();
+  std::string reef_pos = reef_pos_chooser.GetSelected();
+
+  // if(start_pos=="1" && reef_pos=="A") {
+  //   mTrajectory.followPath(Trajectory::auto_1A, false);
   // }
-  // if (limelight.targetDetected()) {
-  //   mTraj.startPose = mLimelight.getRobotPoseFieldSpace();
-  //   mTraj.receivedPose = true;
-  // } else {
-  //   mTraj.receivedPose = false;
+  // else if(start_pos=="1" && reef_pos=="B") {
+  //   mTrajectory.followPath(Trajectory::auto_1B, false);
+  // }
+  // else if(start_pos=="1" && reef_pos=="C") {
+  //   mTrajectory.followPath(Trajectory::auto_1C, false);
+  // }
+  // else if(start_pos=="1" && reef_pos=="D") {
+  //   mTrajectory.followPath(Trajectory::auto_1D, false);
+  // }
+  // else if(start_pos=="1" && reef_pos=="E") {
+  //   mTrajectory.followPath(Trajectory::auto_1E, false);
+  // }
+  // else if(start_pos=="1" && reef_pos=="F") {
+  //   mTrajectory.followPath(Trajectory::auto_1F, false);
+  // }
+  // else if(start_pos=="2" && reef_pos=="A") {
+  //   mTrajectory.followPath(Trajectory::auto_2A, false);
+  // }
+  // else if(start_pos=="2" && reef_pos=="B") {
+  //   mTrajectory.followPath(Trajectory::auto_2B, false);
+  // }
+  // else if(start_pos=="2" && reef_pos=="C") {
+  //   mTrajectory.followPath(Trajectory::auto_2C, false);
+  // }
+  // else if(start_pos=="2" && reef_pos=="D") {
+  //   mTrajectory.followPath(Trajectory::auto_2D, false);
+  // }
+  // else if(start_pos=="2" && reef_pos=="E") {
+  //   mTrajectory.followPath(Trajectory::auto_2E, false);
+  // }
+  // else if(start_pos=="2" && reef_pos=="F") {
+  //   mTrajectory.followPath(Trajectory::auto_2F, false);
+  // }
+  // else if(start_pos=="3" && reef_pos=="A") {
+  //   mTrajectory.followPath(Trajectory::auto_3A, false);
+  // }
+  // else if(start_pos=="3" && reef_pos=="B") {
+  //   mTrajectory.followPath(Trajectory::auto_3B, false);
+  // }
+  // else if(start_pos=="3" && reef_pos=="C") {
+  //   mTrajectory.followPath(Trajectory::auto_3C, false);
+  // }
+  // else if(start_pos=="3" && reef_pos=="D") {
+  //   mTrajectory.followPath(Trajectory::auto_3D, false);
+  // }
+  // else if(start_pos=="3" && reef_pos=="E") {
+  //   mTrajectory.followPath(Trajectory::auto_3E, false);
+  // }
+  // else if(start_pos=="3" && reef_pos=="F") {
+  //   mTrajectory.followPath(Trajectory::auto_3F, false);
+  // }
+  // else {
+  //   mTrajectory.followPath(Trajectory::auto_1A, false);
   // }
 }
 void Robot::AutonomousPeriodic()
@@ -43,9 +110,6 @@ void Robot::AutonomousPeriodic()
 void Robot::TeleopInit()
 {
   mDrive.state = DriveState::Teleop;
-  limelight.setPipelineIndex(0);
-  limelight.isTargetDetected();
-  limelight.setLEDMode(0);
 
   mDrive.enableModules();
   mGyro.init();
@@ -57,22 +121,12 @@ void Robot::TeleopInit()
 }
 void Robot::TeleopPeriodic()
 {
-  bool fieldOriented = false;
-  fieldOriented = mGyro.gyro.IsConnected();
-  frc::SmartDashboard::PutNumber("distance", limelight.getDistanceToWall());
-  frc::SmartDashboard::PutNumber("ty", limelight.getTY());
-  frc::SmartDashboard::PutNumber("tx", limelight.getTX());
-  frc::SmartDashboard::PutBoolean("aligned?", align.isAligned(limelight));
-
   auto startTime = frc::Timer::GetFPGATimestamp();
-  double vx = 0;
-  double vy = 0;
-
   // Controller inputs
   double leftX = ControlUtil::deadZonePower(ctr.GetLeftX(), ctrDeadzone, 1);
   double leftY = ControlUtil::deadZonePower(-ctr.GetLeftY(), ctrDeadzone, 1);
 
-  leftX = xStickLimiter.calculate(leftX); 
+  leftX = xStickLimiter.calculate(leftX);
   leftY = yStickLimiter.calculate(leftY);
 
   double rightX = ControlUtil::deadZoneQuadratic(ctr.GetRightX(), ctrDeadzone);
@@ -83,59 +137,78 @@ void Robot::TeleopPeriodic()
   // Driver Information
 
   // Teleop States
+  bool driveTranslating = !(leftX == 0 && leftY == 0);
+  bool driveTurning = !(rightX == 0);
   double rot = rightX * moduleMaxRot * 2;
 
   //Decide drive modes
-  double zeroSetpoint = 0;
+  // if (ctr.GetTriangleButton()) // ALIGN(scoring) mode
+  // {
+  //     Pose3d target = limelight.getTargetPoseRobotSpace();
+  //     frc::SmartDashboard::PutNumber("target y", target.y);
+  //     frc::SmartDashboard::PutNumber("target x", target.x);
+  //     double angleOffset = limelight.getTX();
+  //     double zeroSetpoint = 0;
+  //     if (angleOffset>0) {
+  //       zeroSetpoint = mGyro.getBoundedAngleCW().getDegrees() + angleOffset;
+  //     }
+  //     else {
+  //       zeroSetpoint = mGyro.getBoundedAngleCCW().getDegrees() - angleOffset;
+  //     }
+  //     //frc::SmartDashboard::PutNumber("steer encoder position", mDrive.mFrontLeft.steerEnc.getAbsolutePosition().getDegrees());
+  //     frc::SmartDashboard::PutNumber("Gyro position", mGyro.getBoundedAngleCCW().getDegrees());
+  //     mHeadingController.setHeadingControllerState(SwerveHeadingController::ALIGN);
+  //     mHeadingController.setSetpoint(zeroSetpoint);
+  // }
+  // else // Normal driving mode
+  // {
+    mHeadingController.setHeadingControllerState(SwerveHeadingController::OFF);
+  // }
 
-  Pose3d apriltagPose = limelight.getTargetPoseRobotSpace();
-
-  frc::SmartDashboard::PutNumber("aprilx", apriltagPose.x);
-  frc::SmartDashboard::PutNumber("aprily", apriltagPose.y);
-  frc::SmartDashboard::PutNumber("aprilz", apriltagPose.z);
-  
-  if (ctr.GetR2Button()) {
-    double offSet = 0.381;
-    ChassisSpeeds speeds = align.autoAlign(limelight, mHeadingController, 1, offSet);
-    frc::SmartDashboard::PutNumber("strafe", speeds.vyMetersPerSecond);
-    vx = speeds.vxMetersPerSecond;
-    vy = speeds.vyMetersPerSecond;
-    frc::SmartDashboard::PutNumber("vx", vx);
-    frc::SmartDashboard::PutNumber("vy", vy);
-    fieldOriented = false;
-    zeroSetpoint = 0;
-    frc::SmartDashboard::PutNumber("Gyro position", mGyro.getBoundedAngleCCW().getDegrees());
-    mHeadingController.setHeadingControllerState(SwerveHeadingController::ALIGN);
-    mHeadingController.setSetpoint(zeroSetpoint);
+  // Output heading controller if used
+  if (mHeadingController.getHeadingControllerState() != SwerveHeadingController::OFF) {
     rot = mHeadingController.calculate(mGyro.getBoundedAngleCW().getDegrees());
   }
-  else // Normal driving mode
-  {
-    mHeadingController.setHeadingControllerState(SwerveHeadingController::OFF);
-    vx = leftX * moduleMaxFPS;
-    vy = leftY * moduleMaxFPS;
-  }
-  // Gyro Resets
-  if (ctr.GetCrossButtonReleased()) {
-    mGyro.init();
-  }
 
-  if (align.isAligned(limelight)) {
-    mGyro.setYaw(0);
+  frc::SmartDashboard::PutNumber("encoder", elevator.motor2.GetEncoder().GetPosition());
+  if (ctr.GetR1Button()) {
+    elevator.motor2.Set(0.1);
+    elevator.motor.Set(0.1);
+  }
+  else if (ctr.GetR2Button()) {
+    elevator.motor2.Set(-0.1);
+    elevator.motor.Set(-0.1);
+  }
+  else {
+    elevator.motor2.Set(0);
+    elevator.motor.Set(0);
+  }
+  // if (ctr.GetCircleButton()) {
+  //   climber.climb();
+  // }  
+  // else if (ctr.GetTriangleButton()) {
+  //   climber.reverse();
+  // }
+  // else {
+  //   climber.disable();
+  // } 
+
+  // Gyro Resets
+  if (ctr.GetCrossButtonReleased())
+  {
+    mGyro.init();
   }
 
   // Drive function
   mDrive.Drive(
-      ChassisSpeeds(vx, vy, -rot),
+      ChassisSpeeds(leftX * moduleMaxFPS, leftY * moduleMaxFPS, rot),
       mGyro.getBoundedAngleCCW(),
-      fieldOriented,
+      mGyro.gyro.IsConnected(),
       cleanDriveAccum);
   mDrive.updateOdometry();
-  frc::SmartDashboard::PutNumber("Gyro position", mGyro.getBoundedAngleCCW().getDegrees());
-  frc::SmartDashboard::PutNumber("vx", vx);
-  frc::SmartDashboard::PutNumber("vy", vy);
   frc::SmartDashboard::PutNumber("driveX", mDrive.getOdometryPose().X().value());
   frc::SmartDashboard::PutNumber("driveY", mDrive.getOdometryPose().Y().value());
+  // frc::SmartDashboard::PutBoolean("testtarget", limelight.isTargetDetected());
 }
 
 void Robot::DisabledInit()
